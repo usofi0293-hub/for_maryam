@@ -1,0 +1,552 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>HBD love</title>	    
+    <link type="text/css" rel="stylesheet" href="./file/default.css">
+    <script type="text/javascript" src="./file/jquery.min.js"></script>
+    <script type="text/javascript" src="./file/jscex.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-parser.js"></script>
+    <script type="text/javascript" src="./file/jscex-jit.js"></script>
+    <script type="text/javascript" src="./file/jscex-builderbase.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-async.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-async-powerpack.min.js"></script>
+    <script type="text/javascript" src="./file/functions.js" charset="utf-8"></script>
+    <script type="text/javascript" src="./file/love.js" charset="utf-8"></script>
+    <script>
+        function playAudio() {
+            var audio = document.getElementById("myAudio");
+            audio.play();
+        }
+    </script>
+</head>
+<body>
+    <div id="main">
+        <div id="error"><a href="http://www.google.cn/chrome/intl/zh-CN/landing_chrome.html?hl=zh-CN&brand=CHMI">Chrome</a> (<a href="http://firefox.com.cn/download/">Firefox</a>)</div>
+        <audio autoplay="autoplay" height="100" width="100" id="myAudio">
+            <source src="aud.mp3" type="audio/mp3" />
+            <embed height="100" width="100" src="aud.mp3" />
+        </audio>
+        <div id="wrap">
+            <div id="text">
+                <div id="code">
+                    <span class="say">My beautiful wife 💞</span><br>
+                    <span class="say">Happy Birthday 🎈</span><br>
+                    <span class="say">May Allah bless you 🍀</span><br>
+                    <span class="say">And give u many happiness 💕</span><br>
+                    <span class="say">I loved you ❤️</span><br>
+                    <span class="say">And I will always love u 🥺 ❤️</span><br>
+                    <span class="say">Hope u have a great day today ❤️😘</span><br>
+                </div>
+            </div>
+            <div id="clock-box">
+                <span id="clock">577 days 0 hours 0 minutes 0 seconds</span> <!-- Change to "6940 days..." if needed -->
+            </div>
+            <canvas id="canvas" width="1100" height="680"></canvas>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var canvas = $('#canvas');
+		
+        if (!canvas[0].getContext) {
+            $("#error").show();
+            return false;
+        }
+
+        var width = canvas.width();
+        var height = canvas.height();        
+        canvas.attr("width", width);
+        canvas.attr("height", height);
+
+        var opts = {
+            seed: {
+                x: width / 2 - 20,
+                color: "rgb(190, 26, 37)",
+                scale: 2
+            },
+            branch: [
+                [535, 680, 570, 250, 500, 200, 30, 100, [
+                    [540, 500, 455, 417, 340, 400, 13, 100, [
+                        [450, 435, 434, 430, 394, 395, 2, 40]
+                    ]],
+                    [550, 445, 600, 356, 680, 345, 12, 100, [
+                        [578, 400, 648, 409, 661, 426, 3, 80]
+                    ]],
+                    [539, 281, 537, 248, 534, 217, 3, 40],
+                    [546, 397, 413, 247, 328, 244, 9, 80, [
+                        [427, 286, 383, 253, 371, 205, 2, 40],
+                        [498, 345, 435, 315, 395, 330, 4, 60]
+                    ]],
+                    [546, 357, 608, 252, 678, 221, 6, 100, [
+                        [590, 293, 646, 277, 648, 271, 2, 80]
+                    ]]
+                ]] 
+            ],
+            bloom: {
+                num: 700,
+                width: 1080,
+                height: 650,
+            },
+            footer: {
+                width: 1200,
+                height: 5,
+                speed: 10,
+            }
+        }
+
+        var tree = new Tree(canvas[0], width, height, opts);
+        var seed = tree.seed;
+        var foot = tree.footer;
+        var hold = 1;
+
+        canvas.click(function(e) {
+            playAudio();
+            var offset = canvas.offset(), x, y;
+            x = e.pageX - offset.left;
+            y = e.pageY - offset.top;
+            if (seed.hover(x, y)) {
+                hold = 0; 
+                canvas.unbind("click");
+                canvas.unbind("mousemove");
+                canvas.removeClass('hand');
+            }
+        }).mousemove(function(e) {
+            var offset = canvas.offset(), x, y;
+            x = e.pageX - offset.left;
+            y = e.pageY - offset.top;
+            canvas.toggleClass('hand', seed.hover(x, y));
+        });
+
+        var seedAnimate = eval(Jscex.compile("async", function () {
+            seed.draw();
+            while (hold) {
+                $await(Jscex.Async.sleep(10));
+            }
+            while (seed.canScale()) {
+                seed.scale(0.95);
+                $await(Jscex.Async.sleep(10));
+            }
+            while (seed.canMove()) {
+                seed.move(0, 2);
+                foot.draw();
+                $await(Jscex.Async.sleep(10));
+            }
+        }));
+
+        var growAnimate = eval(Jscex.compile("async", function () {
+            do {
+                tree.grow();
+                $await(Jscex.Async.sleep(10));
+            } while (tree.canGrow());
+        }));
+
+        var flowAnimate = eval(Jscex.compile("async", function () {
+            do {
+                tree.flower(2);
+                $await(Jscex.Async.sleep(10));
+            } while (tree.canFlower());
+        }));
+
+        var moveAnimate = eval(Jscex.compile("async", function () {
+            tree.snapshot("p1", 240, 0, 610, 680);
+            while (tree.move("p1", 500, 0)) {
+                foot.draw();
+                $await(Jscex.Async.sleep(10));
+            }
+            foot.draw();
+            tree.snapshot("p2", 500, 0, 610, 680);
+
+            canvas.parent().css("background", "url(" + tree.toDataURL('image/png') + ")");
+            canvas.css("background", "#ffe");
+            $await(Jscex.Async.sleep(300));
+            canvas.css("background", "none");
+        }));
+
+        var textAnimate = eval(Jscex.compile("async", function () {
+            $("#code").show().typewriter();
+        }));
+	    
+        var runAsync = eval(Jscex.compile("async", function () {
+            $await(seedAnimate());
+            $await(growAnimate());
+            $await(flowAnimate());
+            $await(moveAnimate());
+            textAnimate().start();
+        }));
+
+        runAsync().start();
+    })();
+    </script>
+</body>
+</html>
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 January - My Everything ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cinzel:wght@400;700&family=Great+Vibes&family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --p: #ff4081; --g: #d4af37; --d: #080808; }
+        * { margin:0; padding:0; box-sizing:border-box; outline:none; }
+        body { background: var(--d); color: white; font-family: 'Poppins', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+        
+        .scene { display:none; min-height:100vh; width:100%; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:30px; position:relative; overflow:hidden; }
+        .active { display:flex; animation: sceneFade 2s ease-in-out forwards; }
+        @keyframes sceneFade { from {opacity:0; transform: scale(1.05);} to {opacity:1; transform: scale(1);} }
+
+        /* Login & Fingerprint */
+        #passBox { background: rgba(255,255,255,0.05); padding: 50px; border-radius: 30px; backdrop-filter: blur(15px); border: 1px solid rgba(255,64,129,0.3); box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        input { padding: 15px; border-radius: 50px; border:1px solid var(--p); background:transparent; color:white; text-align:center; font-size: 1.2rem; margin:20px 0; width: 220px; letter-spacing: 5px; }
+        
+        .fp-container { margin-top: 30px; position: relative; }
+        .fp-circle { width:130px; height:130px; border:2px solid var(--p); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:3.5rem; cursor:pointer; position:relative; transition: 0.3s; }
+        .fp-circle:active { transform: scale(0.9); box-shadow: 0 0 50px var(--p); }
+        .fp-bar { position:absolute; width:100%; height:3px; background:var(--p); top:0; animation: scan 2s infinite; box-shadow: 0 0 15px var(--p); pointer-events:none; }
+        @keyframes scan { 0%, 100% {top:10%;} 50% {top:90%;} }
+
+        /* Typography */
+        h1 { font-family: 'Great Vibes', cursive; font-size: 4rem; color: var(--p); text-shadow: 0 0 15px rgba(255,64,129,0.5); }
+        .cinzel { font-family: 'Cinzel', serif; letter-spacing: 4px; color: var(--g); }
+        .para { font-family: 'Dancing Script', cursive; font-size: 1.6rem; max-width: 800px; line-height: 1.6; margin: 25px 0; color: #eee; }
+        .btn { padding: 15px 40px; border-radius: 50px; border:none; background: linear-gradient(45deg, var(--p), #b32d5b); color:white; cursor:pointer; font-weight:600; letter-spacing:1px; transition: 0.4s; margin-top:20px; }
+        .btn:hover { transform: translateY(-5px); box-shadow: 0 10px 25px var(--p); }
+
+        /* Cake Scene */
+        .cake { width: 220px; height: 130px; background: #ffd1dc; border-radius: 15px 15px 0 0; position: relative; margin-top: 60px; border-bottom: 6px solid #ffb1c1; cursor: pointer; }
+        .candle { width: 10px; height: 45px; background: white; position: absolute; top: -45px; left: 50%; transform: translateX(-50%); }
+        .flame { width: 18px; height: 30px; background: radial-gradient(#fff, orange, red); border-radius: 50% 50% 20% 20%; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); opacity: 0; transition: 0.6s; box-shadow: 0 0 30px orange; }
+
+        /* Slider & Tree Scene */
+        .slider-box { width: 90%; max-width: 500px; margin: 50px 0; position:relative; }
+        #loveSlider { -webkit-appearance: none; width: 100%; height: 10px; border-radius: 5px; background: #333; outline: none; }
+        #loveSlider::-webkit-slider-thumb { -webkit-appearance: none; width: 40px; height: 40px; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff4081"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') no-repeat center; cursor: pointer; }
+        
+        #canvasTree { width: 100%; height: 450px; display: none; margin-top: 20px; }
+        .grass-line { position: absolute; bottom: 0; width: 100%; height: 4px; background: var(--g); box-shadow: 0 0 10px var(--g); display:none; }
+        .full-grass { position: fixed; bottom: 0; width: 100%; height: 0; background: linear-gradient(to top, #1a4d1a, transparent); transition: 3s ease-out; pointer-events: none; }
+
+        /* Floating Hearts */
+        .heart-float { position: fixed; bottom: -50px; animation: heartFloat var(--dur) linear infinite; pointer-events: none; color: var(--p); z-index: 100; }
+        @keyframes heartFloat { to { transform: translateY(-120vh) translateX(50px) rotate(360deg); opacity: 0; } }
+
+        /* Letter Styling */
+        .scroll-area { max-height: 70vh; overflow-y: auto; padding-right: 10px; width: 100%; max-width: 850px; }
+        .scroll-area::-webkit-scrollbar { width: 5px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: var(--p); border-radius: 10px; }
+        .letter { background: rgba(255,255,255,0.03); padding: 40px; border-radius: 15px; margin-bottom: 30px; border-left: 4px solid var(--p); text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div id="scene1" class="scene active">
+        <div id="passBox">
+            <h2 class="cinzel">Security Access</h2>
+            <p style="opacity:0.7; margin-top:10px;">Private Entry for Maryam</p>
+            <input type="password" id="passInput" placeholder="CODE">
+            <br><button class="btn" onclick="checkPass()">ENTER</button>
+        </div>
+    </div>
+
+    <div id="scene2" class="scene">
+        <h1>Verify Your Identity</h1>
+        <div class="fp-container">
+            <div class="fp-circle" onmousedown="startHold()" onmouseup="endHold()" ontouchstart="startHold()" ontouchend="endHold()">
+                <div class="fp-bar"></div>☝️
+            </div>
+        </div>
+        <p id="holdStatus" class="cinzel" style="margin-top:30px; font-size:0.9rem;">HOLD TO SCAN</p>
+    </div>
+
+    <div id="scene3" class="scene">
+        <p class="cinzel">7 JANUARY</p>
+        <h1>HAPPY BIRTHDAY MARYAM</h1>
+        <div class="para">
+            "Your Life With Umar Sofi... Ek aisi kahani jo 4 July ko likhi gayi."
+        </div>
+        <div class="para" style="font-size:1.3rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top:20px;">
+            Humein mile huye thik <b>4 July 2025</b> ko <b>12:22 AM</b> pr ek naya rukh mila tha. Wo waqt jab mere dil ne pehli baar kaha ke 'Yahi hai'. Maryam, tum mere liye sirf ek insaan nahi, meri puri duniya ki khushi ho.
+        </div>
+        <button class="btn" onclick="setupMicAccess()">SEE SURPRISE</button>
+    </div>
+
+    <div id="scene4" class="scene">
+        <h1>Make a Wish...</h1>
+        <div class="cake" id="cake" onclick="manualLight()">
+            <div class="candle"><div class="flame" id="flame"></div></div>
+        </div>
+        <p id="micInfo" style="margin-top:30px; font-style:italic; opacity:0.8;">Blow (Fuuuu) into mic or tap the cake to light!</p>
+        <div id="afterCake" style="display:none; margin-top:20px;">
+            <p class="para">"Har saal, har din, har pal... tum meri ho."</p>
+            <button class="btn" onclick="nextScene(5)">EXPRESSIONS</button>
+        </div>
+    </div>
+
+    <div id="scene5" class="scene">
+        <h1>Just for Fun...</h1>
+        <div class="scroll-area">
+            <div class="letter">
+                <p>1. Aaj tak ka mera sabse pagalpan wala kaam kya laga aapko?</p>
+                <input type="text" class="qInput" style="width:100%; letter-spacing:0; text-align:left; font-size:1rem; border-radius:5px;">
+                <p style="margin-top:15px">2. Humari 4 July ki pehli baat yaad hai aapko?</p>
+                <input type="text" class="qInput" style="width:100%; letter-spacing:0; text-align:left; font-size:1rem; border-radius:5px;">
+                <p style="margin-top:15px">3. Ek cheez jo aap Umar ke liye hamesha dil mein rakhti hain?</p>
+                <input type="text" class="qInput" style="width:100%; letter-spacing:0; text-align:left; font-size:1rem; border-radius:5px;">
+                <p style="margin-top:15px">4. Kya aap taiyaar hain mere har saal ke surprises ke liye?</p>
+                <input type="text" class="qInput" style="width:100%; letter-spacing:0; text-align:left; font-size:1rem; border-radius:5px;">
+            </div>
+            <button class="btn" onclick="nextScene(6)">READ MY HEART</button>
+        </div>
+    </div>
+
+    <div id="scene6" class="scene">
+        <h1>My Letters To You</h1>
+        <div class="scroll-area">
+            <div class="letter">
+                <h3 class="cinzel" style="color:var(--p)">1. The Birthday Soul</h3>
+                <p class="para" style="font-size:1.1rem; text-align:justify;">Dearest Maryam, Happy Birthday! Jab tum is duniya mein aayi hogi, toh shayad khuda ne bhi muskura kar kaha hoga ke Umar ke liye ek naymat bhej raha hoon. Tumhari hansi mere din ko roshan karti hai aur tumhari baatein mere sukoon ka zariya hain. May you get everything you desire.</p>
+            </div>
+            <div class="letter">
+                <h3 class="cinzel" style="color:var(--p)">2. Our 4th July Magic</h3>
+                <p class="para" style="font-size:1.1rem; text-align:justify;">Yaad hai wo 12:22 AM? A moment frozen in time. Log kehte hain pyar dhundna mushkil hai, lekin mujhe lagta hai pyar mujhe khud dhundte huye aya jab hum mile. It’s been an incredible journey starting from that night. You are the best thing that ever happened to me.</p>
+            </div>
+            <div class="letter">
+                <h3 class="cinzel" style="color:var(--p)">3. The Urdu-English Blend</h3>
+                <p class="para" style="font-size:1.1rem; text-align:justify;">Maryam, you are my "Sukoon". In English, it means peace, but in Urdu, it’s a feeling of being home. I promise to be the anchor to your ship. I love you not just for who you are, but for who I become when I am with you. Tum meri har dua ka nateeja ho.</p>
+            </div>
+            <div class="letter">
+                <h3 class="cinzel" style="color:var(--p)">4. To My Queen</h3>
+                <p class="para" style="font-size:1.1rem; text-align:justify;">Tumhari aankhen, tumhara lehja, tumhari personality—everything is perfect. You carry yourself with such grace that it leaves me in awe every single time. Happy Birthday once again to the woman who owns my heart completely.</p>
+            </div>
+            <div class="letter">
+                <h3 class="cinzel" style="color:var(--p)">5. The Promise Letter</h3>
+                <p class="para" style="font-size:1.1rem; text-align:justify;">This is just the beginning. I want to celebrate every 7th January with you, growing old and looking back at 4th July as the start of our eternity. You are my forever and always.</p>
+            </div>
+            <button class="btn" onclick="nextScene(7)">THE FINAL TEST</button>
+        </div>
+    </div>
+
+    <div id="scene7" class="scene">
+        <h2 id="slideMsg" style="font-family:'Playfair Display'">Maryam, Tum mujhse kitna pyar krti ho?</h2>
+        <div class="slider-box">
+            <input type="range" id="loveSlider" min="0" max="100" value="0">
+            <p id="infinityLabel" style="display:none; color:var(--p); font-size:1.5rem; margin-top:10px;">INFINITY LOVE ❤️</p>
+        </div>
+
+        <div class="grass-line" id="line"></div>
+        <div class="full-grass" id="fullGrass"></div>
+        <canvas id="canvasTree"></canvas>
+        
+        <div id="afterTree" style="display:none;">
+            <div class="letter" style="margin-top:20px; border:none; background:rgba(255,64,129,0.1);">
+                <p class="para" style="font-size:1.2rem;">"Jaise yeh darakht ugh gaya, waise hi meri mohabbat tumhare liye har pal badhti rahegi. I LOVE YOU."</p>
+            </div>
+            <div id="timeCounter" class="cinzel" style="font-size:0.9rem; color:var(--g); margin:20px 0;"></div>
+            <button class="btn" onclick="nextScene(8)">CONTINUE</button>
+        </div>
+    </div>
+
+    <div id="scene8" class="scene">
+        <h1>Your Essence...</h1>
+        <div class="para">
+            "Maryam, tumhari aankhen... jaise koi gehra samundar ho jisme main har bar doobna chahta hoon. Unme wo sachaai hai jo aaj ki duniya mein nayaab hai. Tumhari personality itni khubsurat hai ke tumhare aas paas rehne se hi sukoon milta hai."
+        </div>
+        <div class="letter" style="background:var(--p); color:white; border:none;">
+            <h3 class="cinzel">SECRET MESSAGE</h3>
+            <p style="font-family:'Dancing Script'; font-size:1.4rem;">"Main har raat khuda se sirf ek hi cheez maangta hoon... ke mera agla saal, meri agli saans aur mera agla 7 January sirf tumhare saath ho."</p>
+        </div>
+        <button class="btn" onclick="nextScene(9)">MY PROMISES</button>
+    </div>
+
+    <div id="scene9" class="scene">
+        <h1>My 7 Promises</h1>
+        <div class="scroll-area">
+            <div class="para" style="text-align:left; font-size:1.2rem; border-left:2px solid var(--g); padding-left:15px;">
+                1. I promise to be your safest place.<br><br>
+                2. I promise ke humare beech ki hansi kabhi kam nahi hogi.<br><br>
+                3. I promise to love you more when life gets hard.<br><br>
+                4. I promise ke 4 July ka wo junoon hamesha barkaraar rahega.<br><br>
+                5. I promise to listen to your silence as much as your words.<br><br>
+                6. I promise ke main tumhara hamesha saath dunga, duniya ke khilaf bhi.<br><br>
+                7. I promise to cherish you as my Queen, forever.
+            </div>
+
+            <div id="feedbackBox" style="margin-top:50px;">
+                <h2 class="cinzel">ANY FEEDBACK FOR UMAR?</h2>
+                <textarea id="feedbackText" placeholder="Write your heart out..." style="width:100%; height:150px; background:rgba(255,255,255,0.05); color:white; border:1px solid var(--p); padding:15px; border-radius:15px; margin-top:20px; font-family:'Poppins';"></textarea>
+                <br><button class="btn" onclick="sendFeedback()">SEND TO UMAR ❤️</button>
+            </div>
+
+            <h1 style="margin-top:100px; font-size:5rem;">I LOVE YOU</h1>
+            <p class="cinzel" style="margin-bottom:50px;">THANK YOU FOR BEING MINE</p>
+        </div>
+    </div>
+
+    <script>
+        let holdInt;
+
+        // 1. Password Logic
+        function checkPass() {
+            const p = document.getElementById('passInput').value;
+            if(p === "1321") {
+                nextScene(2);
+            } else {
+                alert("Incorrect Access Code!");
+            }
+        }
+
+        // 2. Fingerprint Logic
+        function startHold() {
+            let count = 0;
+            holdInt = setInterval(() => {
+                count++;
+                document.getElementById('holdStatus').innerText = "SCANNING... " + (4-count);
+                if(count >= 3) {
+                    clearInterval(holdInt);
+                    confetti();
+                    nextScene(3);
+                }
+            }, 1000);
+        }
+        function endHold() { clearInterval(holdInt); document.getElementById('holdStatus').innerText = "HOLD TO SCAN"; }
+
+        // 3. Scene Switcher
+        function nextScene(n) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            document.getElementById('scene'+n).classList.add('active');
+        }
+
+        // 4. Mic & Cake Logic
+        function setupMicAccess() {
+            nextScene(4);
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioCtx.createMediaStreamSource(stream);
+                const analyser = audioCtx.createAnalyser();
+                source.connect(analyser);
+                analyser.fftSize = 512;
+                const buffer = analyser.frequencyBinCount;
+                const data = new Uint8Array(buffer);
+
+                function detectBlow() {
+                    analyser.getByteFrequencyData(data);
+                    let sum = 0;
+                    for(let i=0; i<buffer; i++) sum += data[i];
+                    if(sum/buffer > 45) { // Sensitivity
+                        ignite();
+                    }
+                    requestAnimationFrame(detectBlow);
+                }
+                detectBlow();
+            }).catch(() => {
+                console.log("Mic blocked - using tap only");
+            });
+        }
+
+        function manualLight() { ignite(); }
+
+        function ignite() {
+            document.getElementById('flame').style.opacity = "1";
+            document.getElementById('afterCake').style.display = "block";
+            document.getElementById('micInfo').innerText = "Happy Birthday Maryam! ❤️";
+            confetti();
+            startFloatingHearts();
+        }
+
+        function startFloatingHearts() {
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'heart-float';
+                h.innerHTML = Math.random() > 0.5 ? '❤️' : '🎈';
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.setProperty('--dur', (Math.random() * 3 + 3) + 's');
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 5000);
+            }, 400);
+        }
+
+        // 5. Love Slider & Tree Animation
+        const slider = document.getElementById('loveSlider');
+        slider.oninput = function() {
+            if(this.value == 100) {
+                document.getElementById('infinityLabel').style.display = "block";
+                document.getElementById('line').style.display = "block";
+                setTimeout(growTreeSequence, 500);
+            }
+        };
+
+        function growTreeSequence() {
+            document.getElementById('fullGrass').style.height = "120px";
+            document.getElementById('canvasTree').style.display = "block";
+            animateTree();
+            startLiveCounter();
+            setTimeout(() => {
+                document.getElementById('afterTree').style.display = "block";
+                confetti();
+            }, 2500);
+        }
+
+        function animateTree() {
+            const canvas = document.getElementById('canvasTree');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 400; canvas.height = 450;
+            
+            function drawBranch(x, y, len, angle, width) {
+                ctx.beginPath();
+                ctx.save();
+                ctx.strokeStyle = "#4e2c0e";
+                ctx.lineWidth = width;
+                ctx.translate(x, y);
+                ctx.rotate(angle * Math.PI / 180);
+                ctx.moveTo(0, 0); ctx.lineTo(0, -len);
+                ctx.stroke();
+
+                if (len < 10) {
+                    // Draw Heart as leaves
+                    ctx.fillStyle = "#ff4081";
+                    ctx.font = "14px Arial";
+                    ctx.fillText("❤️", 0, 0);
+                    ctx.restore();
+                    return;
+                }
+                setTimeout(() => {
+                    drawBranch(0, -len, len * 0.75, angle + 20, width * 0.7);
+                    drawBranch(0, -len, len * 0.75, angle - 20, width * 0.7);
+                }, 50);
+                ctx.restore();
+            }
+            drawBranch(200, 450, 100, 0, 12);
+        }
+
+        // 6. Time Counter
+        function startLiveCounter() {
+            const start = new Date("July 4, 2025 00:22:00").getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const d = now - start;
+                const months = Math.floor(d / (1000 * 60 * 60 * 24 * 30.4375));
+                const days = Math.floor((d % (1000 * 60 * 60 * 24 * 30.4375)) / (1000 * 60 * 60 * 24));
+                const hrs = Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((d % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((d % (1000 * 60)) / 1000);
+                document.getElementById('timeCounter').innerHTML = 
+                    `${months} Months | ${days} Days | ${hrs} Hours | ${mins} Mins | ${secs} Secs of Us`;
+            }, 1000);
+        }
+
+        // 7. Feedback Redirect
+        function sendFeedback() {
+            const msg = document.getElementById('feedbackText').value;
+            const phoneNumber = "91XXXXXXXXXX"; // UMAR BHAI APNA NUMBER YAHA DALEIN (Country code ke saath bina + ke)
+            const url = `https://wa.me/${phoneNumber}?text=Hi Umar, Maryam here! ❤️ %0A%0AFeedback: ${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
